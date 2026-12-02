@@ -115,6 +115,7 @@ object ActionRegistry {
                 add(Action.ToggleMediaVolume)
                 add(Action.SetVolume())
                 add(Action.MediaPlayPause)
+                add(Action.PlayMediaFromApp())
                 add(Action.MediaNext)
                 add(Action.MediaPrevious)
                 add(Action.LikeCurrentSong)

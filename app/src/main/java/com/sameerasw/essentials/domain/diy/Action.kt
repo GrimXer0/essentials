@@ -856,4 +856,15 @@ sealed interface Action {
 
         fun isConfigured(): Boolean = action.isNotBlank() || (packageName.isNotBlank() && className.isNotBlank())
     }
+
+    @Keep
+    data class PlayMediaFromApp(
+        @SerializedName("packageName") val packageName: String = "",
+        @SerializedName("appName") val appName: String = "",
+        @SerializedName("launchIfInactive") val launchIfInactive: Boolean = false,
+    ) : Action {
+        override val title: Int get() = R.string.diy_action_play_media_from_app
+        override val icon: Int get() = R.drawable.round_play_arrow_24
+        override val isConfigurable: Boolean get() = true
+    }
 }

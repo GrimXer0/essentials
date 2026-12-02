@@ -32,6 +32,7 @@ import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.CustomSettingsSheet
+import com.sameerasw.essentials.ui.core.sheets.PlayMediaFromAppSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.RunShellCommandSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.SendIntentSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.DeviceEffectsSettingsSheet
@@ -84,6 +85,7 @@ fun GestureActionPickerSheet(
     var showCustomSettingsSettings by remember { mutableStateOf(false) }
     var showRunShellCommandSettings by remember { mutableStateOf(false) }
     var showSendIntentSettings by remember { mutableStateOf(false) }
+    var showPlayMediaFromAppSettings by remember { mutableStateOf(false) }
     var showSetVolumeSettings by remember { mutableStateOf(false) }
     var showHilightSettings by remember { mutableStateOf(false) }
     var configAction by remember { mutableStateOf<Action?>(null) }
@@ -95,7 +97,7 @@ fun GestureActionPickerSheet(
         showScreenOffSettings || showDeviceEffectsSettings || showSoundModeSettings || showSetModeSettings ||
         showSometimesEssentialsSettings || showFreezeTagSettings || showOpenAppSettings ||
         showOpenActivitySettings || showHilightSettings || showFreezeAppsSettings || showSetKeyboardSheet || showCustomSettingsSettings ||
-        showRunShellCommandSettings || showSendIntentSettings || showSetVolumeSettings || showPermissionSheet
+        showRunShellCommandSettings || showSendIntentSettings || showPlayMediaFromAppSettings || showSetVolumeSettings || showPermissionSheet
     LaunchedEffect(anyOpen) {
         if (!anyOpen) onPickerClosed()
     }
@@ -252,6 +254,7 @@ fun GestureActionPickerSheet(
                                         is Action.CustomSettings -> showCustomSettingsSettings = true
                                         is Action.RunShellCommand -> showRunShellCommandSettings = true
                                         is Action.SendIntent -> showSendIntentSettings = true
+                                        is Action.PlayMediaFromApp -> showPlayMediaFromAppSettings = true
                                         else -> {}
                                     }
                                 },
@@ -525,6 +528,18 @@ fun GestureActionPickerSheet(
             onDismiss = { showSendIntentSettings = false },
             onSave = { newAction ->
                 showSendIntentSettings = false
+                onActionSelected(newAction)
+                configAction = null
+            },
+        )
+    }
+
+    if (showPlayMediaFromAppSettings && configAction is Action.PlayMediaFromApp) {
+        PlayMediaFromAppSettingsSheet(
+            initialAction = configAction as Action.PlayMediaFromApp,
+            onDismiss = { showPlayMediaFromAppSettings = false },
+            onSave = { newAction ->
+                showPlayMediaFromAppSettings = false
                 onActionSelected(newAction)
                 configAction = null
             },

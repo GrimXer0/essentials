@@ -59,6 +59,7 @@ import com.sameerasw.essentials.ui.core.sheets.ScreenOffSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.OpenActivityPicker
 import com.sameerasw.essentials.ui.core.sheets.SingleAppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.WaitSettingsSheet
+import com.sameerasw.essentials.ui.core.sheets.PlayMediaFromAppSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.RunShellCommandSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.SendIntentSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.SendNotificationSettingsSheet
@@ -118,6 +119,7 @@ fun ActionSequenceEditor(
     var showSendNotificationSettings by remember { mutableStateOf(false) }
     var showRunShellCommandSettings by remember { mutableStateOf(false) }
     var showSendIntentSettings by remember { mutableStateOf(false) }
+    var showPlayMediaFromAppSettings by remember { mutableStateOf(false) }
     var configAction by remember { mutableStateOf<Action?>(null) }
     var configIndex by remember { mutableStateOf<Int?>(null) }
     var showAddActionSheet by remember { mutableStateOf(false) }
@@ -234,6 +236,7 @@ fun ActionSequenceEditor(
             is Action.SendNotification -> showSendNotificationSettings = true
             is Action.RunShellCommand -> showRunShellCommandSettings = true
             is Action.SendIntent -> showSendIntentSettings = true
+            is Action.PlayMediaFromApp -> showPlayMediaFromAppSettings = true
             else -> {}
         }
     }
@@ -681,6 +684,18 @@ fun ActionSequenceEditor(
         )
     }
 
+    if (showPlayMediaFromAppSettings && configAction is Action.PlayMediaFromApp) {
+        PlayMediaFromAppSettingsSheet(
+            initialAction = configAction as Action.PlayMediaFromApp,
+            onDismiss = { showPlayMediaFromAppSettings = false },
+            onSave = { newAction ->
+                showPlayMediaFromAppSettings = false
+                onActionSelected(newAction)
+                configAction = null
+            },
+        )
+    }
+
     if (showPermissionSheet) {
         val permissionItems =
             com.sameerasw.essentials.utils.PermissionUIHelper.getPermissionItems(
@@ -724,6 +739,10 @@ private fun RemapSequenceItem(
                 }
                 action is Action.SendIntent -> {
                     val detail = action.label.ifBlank { action.action.ifBlank { action.className } }
+                    if (detail.isNotBlank()) "$baseTitle · $detail" else baseTitle
+                }
+                action is Action.PlayMediaFromApp -> {
+                    val detail = action.appName.ifBlank { action.packageName }
                     if (detail.isNotBlank()) "$baseTitle · $detail" else baseTitle
                 }
                 else -> baseTitle

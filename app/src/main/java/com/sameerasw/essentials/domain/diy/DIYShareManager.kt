@@ -264,6 +264,11 @@ object DIYShareManager {
                             .map { Action.IntentExtra(it.key.take(MAX_TEXT), it.value.take(1000)) },
                     label = action.label.take(MAX_TEXT),
                 )
+            is Action.PlayMediaFromApp ->
+                action.copy(
+                    packageName = action.packageName.take(MAX_TEXT),
+                    appName = action.appName.take(MAX_TEXT),
+                )
             else -> action
         }
 
@@ -284,7 +289,8 @@ object DIYShareManager {
             (a.actionList + a.entryActionList + a.exitActionList).any {
                 (it is Action.FreezeTag && it.tagIds.isEmpty()) ||
                     (it is Action.RunShellCommand && it.command.isBlank()) ||
-                    (it is Action.SendIntent && !it.isConfigured())
+                    (it is Action.SendIntent && !it.isConfigured()) ||
+                    (it is Action.PlayMediaFromApp && it.packageName.isBlank())
             }
         return triggerMissing || stateMissing || actionMissing
     }

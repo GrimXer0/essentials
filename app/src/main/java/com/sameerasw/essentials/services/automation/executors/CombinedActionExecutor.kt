@@ -386,6 +386,8 @@ object CombinedActionExecutor {
                     )
                 }
 
+                is Action.PlayMediaFromApp -> playMediaFromApp(context, action)
+
                 is Action.MediaNext -> {
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                     am.dispatchMediaKeyEvent(
@@ -1394,6 +1396,124 @@ object CombinedActionExecutor {
             } else {
                 e.printStackTrace()
             }
+        }
+    }
+
+    private suspend fun playMediaFromApp(
+        context: Context,
+        action: Action.PlayMediaFromApp,
+    ) {
+        val pkg = action.packageName.trim()
+        if (pkg.isEmpty()) return
+
+        if (playViaActiveMediaSession(context, pkg)) return
+
+        if (action.launchIfInactive) {
+            try {
+                val launchIntent = context.packageManager.getLaunchIntentForPackage(pkg)
+                if (launchIntent != null) {
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    context.startActivity(launchIntent)
+                    delay(1200L)
+                    if (playViaActiveMediaSession(context, pkg)) return
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        if (sendMediaButtonToApp(context, pkg)) return
+
+        // Final fallback: package-scoped media button broadcast
+        sendMediaKeyBroadcast(context, Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg))
+    }
+
+    private fun playViaActiveMediaSession(
+        context: Context,
+        packageName: String,
+    ): Boolean =
+        try {
+            val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return false
+            val componentName = ComponentName(context, NotificationListener::class.java)
+            val controller =
+                manager
+                    .getActiveSessions(componentName)
+                    .firstOrNull { it.packageName == packageName }
+            if (controller != null) {
+                controller.transportControls.play()
+                true
+            } else {
+                false
+            }
+        } catch (_: Exception) {
+            false
+        }
+
+    private fun sendMediaButtonToApp(
+        context: Context,
+        packageName: String,
+    ): Boolean {
+        val pm = context.packageManager
+        val queryIntent = Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(packageName)
+
+        val receivers =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.queryBroadcastReceivers(queryIntent, android.content.pm.PackageManager.ResolveInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.queryBroadcastReceivers(queryIntent, 0)
+            }
+        val receiverInfo = receivers.firstOrNull()?.activityInfo
+        if (receiverInfo != null) {
+            val component = ComponentName(receiverInfo.packageName, receiverInfo.name)
+            sendMediaKeyBroadcast(context, Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(component))
+            return true
+        }
+
+        val services =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.queryIntentServices(queryIntent, android.content.pm.PackageManager.ResolveInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.queryIntentServices(queryIntent, 0)
+            }
+        val serviceInfo = services.firstOrNull()?.serviceInfo
+        if (serviceInfo != null) {
+            val component = ComponentName(serviceInfo.packageName, serviceInfo.name)
+            return try {
+                val down =
+                    Intent(Intent.ACTION_MEDIA_BUTTON)
+                        .setComponent(component)
+                        .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+                val up =
+                    Intent(Intent.ACTION_MEDIA_BUTTON)
+                        .setComponent(component)
+                        .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(down)
+                    context.startForegroundService(up)
+                } else {
+                    context.startService(down)
+                    context.startService(up)
+                }
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        return false
+    }
+
+    private fun sendMediaKeyBroadcast(
+        context: Context,
+        baseIntent: Intent,
+    ) {
+        try {
+            val downIntent = Intent(baseIntent).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+            val upIntent = Intent(baseIntent).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY))
+            context.sendBroadcast(downIntent)
+            context.sendBroadcast(upIntent)
+        } catch (_: Exception) {
         }
     }
 

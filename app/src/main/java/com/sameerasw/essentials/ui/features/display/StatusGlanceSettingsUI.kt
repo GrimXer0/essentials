@@ -51,6 +51,7 @@ import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.CustomSettingsSheet
+import com.sameerasw.essentials.ui.core.sheets.PlayMediaFromAppSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.RunShellCommandSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.SendIntentSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.DeviceEffectsSettingsSheet
@@ -119,6 +120,7 @@ fun StatusGlanceSettingsUI(
     var showCustomSettingsSettings by remember { mutableStateOf(false) }
     var showRunShellCommandSettings by remember { mutableStateOf(false) }
     var showSendIntentSettings by remember { mutableStateOf(false) }
+    var showPlayMediaFromAppSettings by remember { mutableStateOf(false) }
     var showSetVolumeSettings by remember { mutableStateOf(false) }
     var showHilightSettings by remember { mutableStateOf(false) }
     var configAction by remember { mutableStateOf<Action?>(null) }
@@ -721,6 +723,7 @@ fun StatusGlanceSettingsUI(
                                         is Action.CustomSettings -> showCustomSettingsSettings = true
                                         is Action.RunShellCommand -> showRunShellCommandSettings = true
                                         is Action.SendIntent -> showSendIntentSettings = true
+                                        is Action.PlayMediaFromApp -> showPlayMediaFromAppSettings = true
                                         else -> {}
                                     }
                                 },
@@ -992,6 +995,18 @@ fun StatusGlanceSettingsUI(
             onDismiss = { showSendIntentSettings = false },
             onSave = { newAction ->
                 showSendIntentSettings = false
+                applyActionForGesture(activeConfigGesture, newAction)
+                configAction = null
+            },
+        )
+    }
+
+    if (showPlayMediaFromAppSettings && configAction is Action.PlayMediaFromApp) {
+        PlayMediaFromAppSettingsSheet(
+            initialAction = configAction as Action.PlayMediaFromApp,
+            onDismiss = { showPlayMediaFromAppSettings = false },
+            onSave = { newAction ->
+                showPlayMediaFromAppSettings = false
                 applyActionForGesture(activeConfigGesture, newAction)
                 configAction = null
             },

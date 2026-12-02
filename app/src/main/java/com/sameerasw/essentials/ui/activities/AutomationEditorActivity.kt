@@ -426,6 +426,7 @@ fun AutomationEditorScreen(
                 is Action.CustomSettings -> action.entries.isNotEmpty()
                 is Action.RunShellCommand -> action.command.isNotBlank()
                 is Action.SendIntent -> action.isConfigured()
+                is Action.PlayMediaFromApp -> action.packageName.isNotBlank()
                 is Action.Keyboard -> !action.inputMethodId.isNullOrBlank()
                 is Action.SetMode -> action.modeId.isNotBlank()
                 else -> true

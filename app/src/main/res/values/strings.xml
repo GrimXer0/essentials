@@ -1637,6 +1637,12 @@
     <string name="diy_send_intent_extra_key">Key</string>
     <string name="diy_send_intent_extra_value">Value</string>
     <string name="diy_send_intent_add_extra">Add Extra</string>
+    <string name="diy_action_play_media_from_app">Play Media From App</string>
+    <string name="diy_play_media_from_app_hint">Starts or resumes media playback in a specific app using its active media session or media button receiver.</string>
+    <string name="diy_play_media_select_app">Media App</string>
+    <string name="diy_play_media_no_app_selected">Tap to choose an app</string>
+    <string name="diy_play_media_launch_if_inactive">Launch app if inactive</string>
+    <string name="diy_play_media_launch_if_inactive_desc">Open the app first if it has no active media session</string>
     <string name="diy_action_low_power_off">Turn Off Low Power Mode</string>
     <string name="diy_action_set_charging_mode">Set Charging Mode</string>
     <string name="diy_action_notification_lighting">Trigger notification lighting</string>

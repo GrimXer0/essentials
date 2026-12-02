@@ -82,4 +82,17 @@ class ActionListJsonTest {
             singleAction,
         )
     }
+
+    @Test
+    fun playMediaFromAppRoundTrip() {
+        val actions =
+            listOf(
+                Action.PlayMediaFromApp(
+                    packageName = "com.spotify.music",
+                    appName = "Spotify",
+                    launchIfInactive = true,
+                ),
+            )
+        assertEquals(actions, ActionGsonAdapter.listFromJson(ActionGsonAdapter.listToJson(actions)))
+    }
 }
