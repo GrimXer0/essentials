@@ -72,11 +72,12 @@ class AutomationShortcutPickerActivity : ComponentActivity() {
             Intent(this, ActionShortcutActivity::class.java).apply {
                 action = Intent.ACTION_VIEW
                 putExtra(ActionShortcutActivity.EXTRA_AUTOMATION_ID, automation.id)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val shortcutManager = getSystemService(ShortcutManager::class.java)
-            if (shortcutManager != null) {
+        val resultIntent =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val shortcutManager = getSystemService(ShortcutManager::class.java)
                 val info =
                     ShortcutInfo
                         .Builder(this, "diy_shortcut_${automation.id}")
@@ -85,26 +86,26 @@ class AutomationShortcutPickerActivity : ComponentActivity() {
                         .setIcon(Icon.createWithResource(this, R.drawable.rounded_rocket_launch_24))
                         .setIntent(launchIntent)
                         .build()
-                val resultIntent = shortcutManager.createShortcutResultIntent(info)
-                if (resultIntent != null) {
-                    setResult(RESULT_OK, resultIntent)
-                    finish()
-                    return
-                }
+                shortcutManager?.createShortcutResultIntent(info) ?: Intent()
+            } else {
+                Intent()
             }
-        }
 
+        // Also populate standard ACTION_CREATE_SHORTCUT extras so non-launcher apps
+        // (e.g. Sensu, Tasker, gesture/button apps) can read and launch the shortcut.
         @Suppress("DEPRECATION")
-        val legacyResult =
-            Intent().apply {
-                putExtra(Intent.EXTRA_SHORTCUT_INTENT, launchIntent)
-                putExtra(Intent.EXTRA_SHORTCUT_NAME, label)
-                putExtra(
-                    Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
-                    Intent.ShortcutIconResource.fromContext(this@AutomationShortcutPickerActivity, R.drawable.rounded_rocket_launch_24),
-                )
-            }
-        setResult(RESULT_OK, legacyResult)
+        resultIntent.apply {
+            putExtra(Intent.EXTRA_SHORTCUT_INTENT, launchIntent)
+            putExtra(Intent.EXTRA_SHORTCUT_NAME, label)
+            putExtra(
+                Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
+                Intent.ShortcutIconResource.fromContext(
+                    this@AutomationShortcutPickerActivity,
+                    R.drawable.rounded_rocket_launch_24,
+                ),
+            )
+        }
+        setResult(RESULT_OK, resultIntent)
         finish()
     }
 }
