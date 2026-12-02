@@ -909,7 +909,7 @@ fun WhatsNewStepContent(
 
                             val webUrl =
                                 updateInfo?.releaseUrl
-                                    ?: "https://github.com/sameerasw/essentials/releases"
+                                    ?: "https://github.com/GrimXer0/essentials/releases"
                             TextButton(
                                 onClick = {
                                     HapticUtil.performVirtualKeyHaptic(view)
