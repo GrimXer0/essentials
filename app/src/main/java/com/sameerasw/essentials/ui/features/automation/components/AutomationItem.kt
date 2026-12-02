@@ -473,6 +473,19 @@ private fun automationSummary(automation: Automation): String? {
                         trigger.textContains.ifBlank { null }?.let { "\"$it\"" },
                     ).joinToString(" · ").ifBlank { null }
                 is Trigger.SystemMetric -> systemMetricText(context, trigger.metric, trigger.comparison)
+                is Trigger.BroadcastIntent -> {
+                    val extraPart =
+                        when {
+                            trigger.extraKey.isNotBlank() && trigger.extraValue.isNotBlank() ->
+                                "${trigger.extraKey}=${trigger.extraValue}"
+                            trigger.extraKey.isNotBlank() -> trigger.extraKey
+                            else -> null
+                        }
+                    listOfNotNull(
+                        trigger.action.ifBlank { null },
+                        extraPart,
+                    ).joinToString(" · ").ifBlank { null }
+                }
                 else -> null
             }
 

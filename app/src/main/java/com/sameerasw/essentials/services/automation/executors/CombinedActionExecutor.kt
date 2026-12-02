@@ -1020,6 +1020,51 @@ object CombinedActionExecutor {
                     }
                 }
 
+                is Action.RunShellCommand -> {
+                    val cmd = action.command.trim()
+                    if (cmd.isNotEmpty()) {
+                        withContext(Dispatchers.IO) {
+                            ShellUtils.runCommand(
+                                context,
+                                cmd,
+                                featureName = action.label.ifBlank { context.getString(action.title) },
+                            )
+                        }
+                    }
+                }
+
+                is Action.SendIntent -> {
+                    if (action.isConfigured()) {
+                        val intent =
+                            Intent().apply {
+                                val act = action.action.trim()
+                                if (act.isNotEmpty()) setAction(act)
+                                val uriStr = action.dataUri.trim()
+                                if (uriStr.isNotEmpty()) data = android.net.Uri.parse(uriStr)
+                                val pkg = action.packageName.trim()
+                                val cls = action.className.trim()
+                                if (pkg.isNotEmpty() && cls.isNotEmpty()) {
+                                    component = ComponentName(pkg, cls)
+                                } else if (pkg.isNotEmpty()) {
+                                    setPackage(pkg)
+                                }
+                                action.extras.forEach { extra ->
+                                    val k = extra.key.trim()
+                                    if (k.isNotEmpty()) putExtra(k, extra.value)
+                                }
+                            }
+                        @Suppress("USELESS_ELVIS")
+                        when (action.target ?: Action.IntentTarget.BROADCAST) {
+                            Action.IntentTarget.BROADCAST -> context.sendBroadcast(intent)
+                            Action.IntentTarget.ACTIVITY -> {
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                context.startActivity(intent)
+                            }
+                            Action.IntentTarget.SERVICE -> context.startService(intent)
+                        }
+                    }
+                }
+
                 is Action.CustomSettings -> {
                     val resolver = context.contentResolver
                     for (entry in action.entries) {

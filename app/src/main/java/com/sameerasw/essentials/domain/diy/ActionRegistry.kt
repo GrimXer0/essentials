@@ -90,6 +90,8 @@ object ActionRegistry {
                 add(Action.TurnOffLowPower)
                 add(Action.SetChargingMode())
                 add(Action.CustomSettings())
+                add(Action.RunShellCommand())
+                add(Action.SendIntent())
                 add(Action.Wait())
                 add(Action.SendNotification())
                 add(Action.CircleToSearch())

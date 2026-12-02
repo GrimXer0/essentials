@@ -51,6 +51,8 @@ import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.ColorSwatchPicker
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.CustomSettingsSheet
+import com.sameerasw.essentials.ui.core.sheets.RunShellCommandSettingsSheet
+import com.sameerasw.essentials.ui.core.sheets.SendIntentSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.DeviceEffectsSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.DimWallpaperSettingsSheet
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
@@ -120,6 +122,8 @@ fun DuoSettingsUI(
     var temporarySelectedAppsForAction by remember { mutableStateOf<List<String>>(emptyList()) }
     var showSetKeyboardSheet by remember { mutableStateOf(false) }
     var showCustomSettingsSettings by remember { mutableStateOf(false) }
+    var showRunShellCommandSettings by remember { mutableStateOf(false) }
+    var showSendIntentSettings by remember { mutableStateOf(false) }
     var showSetVolumeSettings by remember { mutableStateOf(false) }
     var showHilightSettings by remember { mutableStateOf(false) }
     var configAction by remember { mutableStateOf<Action?>(null) }
@@ -946,6 +950,8 @@ fun DuoSettingsUI(
                                         is Action.SetVolume -> showSetVolumeSettings = true
                                         is Action.Hilight -> showHilightSettings = true
                                         is Action.CustomSettings -> showCustomSettingsSettings = true
+                                        is Action.RunShellCommand -> showRunShellCommandSettings = true
+                                        is Action.SendIntent -> showSendIntentSettings = true
                                         else -> {}
                                     }
                                 },
@@ -1193,6 +1199,30 @@ fun DuoSettingsUI(
             onDismiss = { showCustomSettingsSettings = false },
             onSave = { newAction ->
                 showCustomSettingsSettings = false
+                applyActionForGesture(activeConfigGesture, newAction)
+                configAction = null
+            },
+        )
+    }
+
+    if (showRunShellCommandSettings && configAction is Action.RunShellCommand) {
+        RunShellCommandSettingsSheet(
+            initialAction = configAction as Action.RunShellCommand,
+            onDismiss = { showRunShellCommandSettings = false },
+            onSave = { newAction ->
+                showRunShellCommandSettings = false
+                applyActionForGesture(activeConfigGesture, newAction)
+                configAction = null
+            },
+        )
+    }
+
+    if (showSendIntentSettings && configAction is Action.SendIntent) {
+        SendIntentSettingsSheet(
+            initialAction = configAction as Action.SendIntent,
+            onDismiss = { showSendIntentSettings = false },
+            onSave = { newAction ->
+                showSendIntentSettings = false
                 applyActionForGesture(activeConfigGesture, newAction)
                 configAction = null
             },

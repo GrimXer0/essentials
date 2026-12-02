@@ -217,6 +217,32 @@ sealed interface Trigger {
         override val isConfigurable: Boolean get() = true
     }
 
+    @Keep
+    data class BroadcastIntent(
+        @SerializedName("action") val action: String = "",
+        @SerializedName("extraKey") val extraKey: String = "",
+        @SerializedName("extraValue") val extraValue: String = "",
+    ) : Trigger {
+        override val title: Int get() = R.string.diy_trigger_broadcast_intent
+        override val icon: Int get() = R.drawable.rounded_podcasts_24
+        override val isConfigurable: Boolean get() = true
+
+        fun matches(
+            intentAction: String?,
+            hasExtra: Boolean = false,
+            actualExtraValue: String? = null,
+        ): Boolean {
+            val expectedAction = action.trim()
+            if (expectedAction.isEmpty() || intentAction != expectedAction) return false
+            val key = extraKey.trim()
+            if (key.isEmpty()) return true
+            if (!hasExtra) return false
+            val expectedValue = extraValue.trim()
+            if (expectedValue.isEmpty()) return true
+            return actualExtraValue == expectedValue
+        }
+    }
+
     companion object {
         const val DEFAULT_LOCATION_RADIUS_METERS = 200
         const val MIN_LOCATION_RADIUS_METERS = 100

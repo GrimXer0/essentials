@@ -106,6 +106,7 @@ import com.sameerasw.essentials.ui.core.cards.AppToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.BluetoothDeviceSelectionSheet
+import com.sameerasw.essentials.ui.core.sheets.BroadcastTriggerSheet
 import com.sameerasw.essentials.ui.core.sheets.NotificationTriggerSheet
 import com.sameerasw.essentials.ui.core.sheets.SystemMetricSheet
 import com.sameerasw.essentials.ui.core.sheets.WifiNetworkSelectionSheet
@@ -382,6 +383,7 @@ fun AutomationEditorScreen(
         var showBluetoothSettings by remember { mutableStateOf(false) }
         var showWifiSettings by remember { mutableStateOf(false) }
         var showNotificationTriggerSettings by remember { mutableStateOf(false) }
+        var showBroadcastTriggerSettings by remember { mutableStateOf(false) }
         var showSystemMetricSettings by remember { mutableStateOf(false) }
         var editingLocationTrigger by remember { mutableStateOf<Trigger?>(null) }
 
@@ -392,6 +394,7 @@ fun AutomationEditorScreen(
                 is Trigger.WifiConnected -> trigger.ssid.isNotBlank()
                 is Trigger.WifiDisconnected -> trigger.ssid.isNotBlank()
                 is Trigger.NotificationReceived -> trigger.packageName.isNotBlank() || trigger.textContains.isNotBlank()
+                is Trigger.BroadcastIntent -> trigger.action.isNotBlank()
                 is Trigger.ArriveAtLocation -> trigger.latitude != 0.0 || trigger.longitude != 0.0
                 is Trigger.LeaveLocation -> trigger.latitude != 0.0 || trigger.longitude != 0.0
                 else -> true
@@ -421,6 +424,8 @@ fun AutomationEditorScreen(
                 is Action.OpenApp -> action.packageName.isNotBlank()
                 is Action.OpenActivity -> action.className.isNotBlank()
                 is Action.CustomSettings -> action.entries.isNotEmpty()
+                is Action.RunShellCommand -> action.command.isNotBlank()
+                is Action.SendIntent -> action.isConfigured()
                 is Action.Keyboard -> !action.inputMethodId.isNullOrBlank()
                 is Action.SetMode -> action.modeId.isNotBlank()
                 else -> true
@@ -1016,6 +1021,8 @@ fun AutomationEditorScreen(
                                                                 Trigger.ScreenOff,
                                                                 Trigger.ScreenOn,
                                                                 Trigger.DeviceUnlock,
+                                                                (selectedTrigger as? Trigger.BroadcastIntent)
+                                                                    ?: Trigger.BroadcastIntent(),
                                                             ),
                                                         R.string.diy_category_battery_power to
                                                             listOf(
@@ -1145,6 +1152,7 @@ fun AutomationEditorScreen(
                                                                         showWifiSettings =
                                                                             true
                                                                     is Trigger.NotificationReceived -> showNotificationTriggerSettings = true
+                                                                    is Trigger.BroadcastIntent -> showBroadcastTriggerSettings = true
                                                                     is Trigger.ArriveAtLocation, is Trigger.LeaveLocation -> editingLocationTrigger = trigger
                                                                     is Trigger.SystemMetric -> {
                                                                         selectedTrigger = trigger
@@ -1443,6 +1451,17 @@ fun AutomationEditorScreen(
                             onSave = {
                                 selectedTrigger = it
                                 showNotificationTriggerSettings = false
+                            },
+                        )
+                    }
+
+                    if (showBroadcastTriggerSettings) {
+                        BroadcastTriggerSheet(
+                            initialTrigger = selectedTrigger as? Trigger.BroadcastIntent,
+                            onDismiss = { showBroadcastTriggerSettings = false },
+                            onSave = {
+                                selectedTrigger = it
+                                showBroadcastTriggerSettings = false
                             },
                         )
                     }

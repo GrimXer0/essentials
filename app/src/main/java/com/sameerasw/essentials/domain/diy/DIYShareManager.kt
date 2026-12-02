@@ -108,7 +108,9 @@ object DIYShareManager {
         val installedApps = (raw.selectedApps ?: emptyList()).filter { isInstalled(context, it) }
         var clean = sanitize(raw).copy(id = UUID.randomUUID().toString(), type = type, selectedApps = installedApps)
         val changesSettings =
-            (clean.actionList + clean.entryActionList + clean.exitActionList).any { it is Action.CustomSettings }
+            (clean.actionList + clean.entryActionList + clean.exitActionList).any {
+                it is Action.CustomSettings || it is Action.RunShellCommand
+            }
         val needsSetup = needsSetup(clean) || (raw.type == Automation.Type.APP && installedApps.isEmpty())
         if (needsSetup) clean = clean.copy(isEnabled = false)
 
@@ -244,6 +246,24 @@ object DIYShareManager {
                             .filter { settingKeyRegex.matches(it.key) && it.value.length <= 200 && it.value.none { c -> c < ' ' } }
                             .take(50),
                 )
+            is Action.RunShellCommand ->
+                action.copy(
+                    command = action.command.take(2000),
+                    label = action.label.take(MAX_TEXT),
+                )
+            is Action.SendIntent ->
+                action.copy(
+                    action = action.action.take(MAX_TEXT),
+                    packageName = action.packageName.take(MAX_TEXT),
+                    className = action.className.take(MAX_TEXT),
+                    dataUri = action.dataUri.take(1000),
+                    extras =
+                        action.extras
+                            .filter { it.key.isNotBlank() }
+                            .take(20)
+                            .map { Action.IntentExtra(it.key.take(MAX_TEXT), it.value.take(1000)) },
+                    label = action.label.take(MAX_TEXT),
+                )
             else -> action
         }
 
@@ -256,11 +276,16 @@ object DIYShareManager {
                 is Trigger.WifiDisconnected -> t.ssid.isEmpty()
                 is Trigger.ArriveAtLocation -> t.latitude == 0.0 && t.longitude == 0.0
                 is Trigger.LeaveLocation -> t.latitude == 0.0 && t.longitude == 0.0
+                is Trigger.BroadcastIntent -> t.action.isBlank()
                 else -> false
             }
         val stateMissing = (a.state as? State.CalendarEvent)?.calendarIds?.isEmpty() == true
         val actionMissing =
-            (a.actionList + a.entryActionList + a.exitActionList).any { it is Action.FreezeTag && it.tagIds.isEmpty() }
+            (a.actionList + a.entryActionList + a.exitActionList).any {
+                (it is Action.FreezeTag && it.tagIds.isEmpty()) ||
+                    (it is Action.RunShellCommand && it.command.isBlank()) ||
+                    (it is Action.SendIntent && !it.isConfigured())
+            }
         return triggerMissing || stateMissing || actionMissing
     }
 

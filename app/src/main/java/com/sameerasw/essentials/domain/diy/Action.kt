@@ -810,4 +810,50 @@ sealed interface Action {
                 return perms.toList()
             }
     }
+
+    @Keep
+    data class RunShellCommand(
+        @SerializedName("command") val command: String = "",
+        @SerializedName("label") val label: String = "",
+    ) : Action {
+        override val title: Int get() = R.string.diy_action_shell_command
+        override val icon: Int get() = R.drawable.rounded_terminal_24
+        override val permissions: List<String> get() = listOf("SHIZUKU", "ROOT")
+        override val isConfigurable: Boolean get() = true
+    }
+
+    @Keep
+    enum class IntentTarget {
+        @SerializedName("BROADCAST")
+        BROADCAST,
+
+        @SerializedName("ACTIVITY")
+        ACTIVITY,
+
+        @SerializedName("SERVICE")
+        SERVICE,
+    }
+
+    @Keep
+    data class IntentExtra(
+        @SerializedName("key") val key: String = "",
+        @SerializedName("value") val value: String = "",
+    )
+
+    @Keep
+    data class SendIntent(
+        @SerializedName("action") val action: String = "",
+        @SerializedName("target") val target: IntentTarget = IntentTarget.BROADCAST,
+        @SerializedName("packageName") val packageName: String = "",
+        @SerializedName("className") val className: String = "",
+        @SerializedName("dataUri") val dataUri: String = "",
+        @SerializedName("extras") val extras: List<IntentExtra> = emptyList(),
+        @SerializedName("label") val label: String = "",
+    ) : Action {
+        override val title: Int get() = R.string.diy_action_send_intent
+        override val icon: Int get() = R.drawable.rounded_send_24
+        override val isConfigurable: Boolean get() = true
+
+        fun isConfigured(): Boolean = action.isNotBlank() || (packageName.isNotBlank() && className.isNotBlank())
+    }
 }

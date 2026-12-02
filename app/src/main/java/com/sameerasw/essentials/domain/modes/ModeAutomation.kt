@@ -57,6 +57,26 @@ object ModeAutomation {
         val validKeys = mode.conditions.mapIndexed { index, condition -> condition.key(index) }.toSet()
         if (conditionKey !in validKeys) return
 
+        val matchedCondition =
+            mode.conditions
+                .mapIndexed { index, condition -> condition.key(index) to condition }
+                .firstOrNull { it.first == conditionKey }
+                ?.second
+
+        // One-shot broadcast trigger (no turn-off broadcast configured): activate on each intent without latching
+        if (met && matchedCondition is ModeCondition.BroadcastIntent && matchedCondition.offTrigger() == null) {
+            Log.d(TAG, "Mode $modeId one-shot broadcast condition $conditionKey fired")
+            edit(prefs(context), KEY_SUPPRESSED) { it - modeId }
+            if (mode.id !in ModesController.activeModeIds.value) {
+                if (mode.askBeforeActivating) {
+                    ModeConfirmNotifier.show(context, mode)
+                } else {
+                    ModesController.setActive(context, mode.id, true, Condition.SOURCE_CONTEXT)
+                }
+            }
+            return
+        }
+
         val keys = metConditions.getOrPut(modeId) { mutableSetOf() }
         val wasMet = keys.isNotEmpty()
         if (met) keys += conditionKey else keys -= conditionKey

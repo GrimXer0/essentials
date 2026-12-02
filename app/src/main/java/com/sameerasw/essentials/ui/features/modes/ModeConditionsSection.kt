@@ -59,6 +59,7 @@ private val CONDITION_TEMPLATES: List<ModeCondition> =
         ModeCondition.Place(),
         ModeCondition.Charging,
         ModeCondition.AndroidAuto,
+        ModeCondition.BroadcastIntent(),
     )
 
 @Composable
@@ -213,6 +214,13 @@ private fun ConditionConfigSheet(
                 onSave = { latitude, longitude, radius, name -> onSave(ModeCondition.Place(latitude, longitude, radius, name)) },
             )
 
+        is ModeCondition.BroadcastIntent ->
+            ModeBroadcastConditionSheet(
+                initialCondition = condition,
+                onDismiss = onDismiss,
+                onSave = onSave,
+            )
+
         else -> Unit
     }
 }
@@ -270,6 +278,33 @@ private fun conditionSummary(
         is ModeCondition.Wifi -> condition.ssid.ifBlank { context.getString(condition.title) }
         is ModeCondition.Bluetooth -> condition.deviceName.ifBlank { condition.deviceAddress.ifBlank { context.getString(condition.title) } }
         is ModeCondition.Place -> condition.placeName.ifBlank { context.getString(condition.title) }
+        is ModeCondition.BroadcastIntent -> {
+            val onSummary =
+                listOfNotNull(
+                    condition.onAction.ifBlank { null },
+                    when {
+                        condition.onExtraKey.isNotBlank() && condition.onExtraValue.isNotBlank() ->
+                            "${condition.onExtraKey}=${condition.onExtraValue}"
+                        condition.onExtraKey.isNotBlank() -> condition.onExtraKey
+                        else -> null
+                    },
+                ).joinToString(" · ")
+            val offTrigger = condition.offTrigger()
+            val offSummary =
+                offTrigger?.let {
+                    listOfNotNull(
+                        it.action.takeIf { act -> act != condition.onAction.trim() && act.isNotBlank() },
+                        when {
+                            it.extraKey.isNotBlank() && it.extraValue.isNotBlank() -> "${it.extraKey}=${it.extraValue}"
+                            it.extraKey.isNotBlank() -> it.extraKey
+                            else -> null
+                        },
+                    ).joinToString(" · ").ifBlank { it.action }
+                }
+            listOfNotNull(onSummary.ifBlank { null }, offSummary?.let { "Off: $it" })
+                .joinToString(" / ")
+                .ifBlank { context.getString(condition.title) }
+        }
         else -> context.getString(condition.title)
     }
 

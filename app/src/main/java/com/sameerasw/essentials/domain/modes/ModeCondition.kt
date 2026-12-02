@@ -96,6 +96,43 @@ sealed interface ModeCondition {
         override val icon: Int = R.drawable.rounded_directions_car_24
     }
 
+    @Keep
+    data class BroadcastIntent(
+        @SerializedName("onAction") val onAction: String = "",
+        @SerializedName("onExtraKey") val onExtraKey: String = "",
+        @SerializedName("onExtraValue") val onExtraValue: String = "",
+        @SerializedName("offAction") val offAction: String = "",
+        @SerializedName("offExtraKey") val offExtraKey: String = "",
+        @SerializedName("offExtraValue") val offExtraValue: String = "",
+    ) : ModeCondition {
+        override val title: Int get() = R.string.diy_trigger_broadcast_intent
+        override val icon: Int get() = R.drawable.rounded_podcasts_24
+
+        fun onTrigger(): Trigger.BroadcastIntent =
+            Trigger.BroadcastIntent(
+                action = onAction.trim(),
+                extraKey = onExtraKey.trim(),
+                extraValue = onExtraValue.trim(),
+            )
+
+        fun offTrigger(): Trigger.BroadcastIntent? {
+            val resolvedAction =
+                offAction.trim().ifEmpty {
+                    if (offExtraKey.isNotBlank() || offExtraValue.isNotBlank()) onAction.trim() else ""
+                }
+            if (resolvedAction.isEmpty()) return null
+            val resolvedKey =
+                offExtraKey.trim().ifEmpty {
+                    if (offExtraValue.isNotBlank()) onExtraKey.trim() else ""
+                }
+            return Trigger.BroadcastIntent(
+                action = resolvedAction,
+                extraKey = resolvedKey,
+                extraValue = offExtraValue.trim(),
+            )
+        }
+    }
+
     // Stable while the condition is unchanged, so editing one condition doesn't disturb the others
     fun key(index: Int): String = "$index:${hashCode()}"
 
@@ -130,6 +167,18 @@ sealed interface ModeCondition {
                     Trigger.LeaveLocation(latitude, longitude, radiusMeters, placeName),
                 )
             is AndroidAuto -> triggers(Trigger.AndroidAutoConnected, Trigger.AndroidAutoDisconnected)
+            is BroadcastIntent -> {
+                val enter = onTrigger()
+                val leave = offTrigger()
+                buildList {
+                    if (enter.action.isNotBlank()) {
+                        add(Automation(id = "$prefix:on", type = Automation.Type.TRIGGER, trigger = enter, actions = listOf(on)))
+                    }
+                    if (leave != null && leave.action.isNotBlank()) {
+                        add(Automation(id = "$prefix:off", type = Automation.Type.TRIGGER, trigger = leave, actions = listOf(off)))
+                    }
+                }
+            }
         }
     }
 

@@ -20,6 +20,7 @@ import com.sameerasw.essentials.services.automation.executors.CombinedActionExec
 import com.sameerasw.essentials.services.automation.modules.AndroidAutoModule
 import com.sameerasw.essentials.services.automation.modules.AutomationModule
 import com.sameerasw.essentials.services.automation.modules.BluetoothModule
+import com.sameerasw.essentials.services.automation.modules.BroadcastModule
 import com.sameerasw.essentials.services.automation.modules.DisplayModule
 import com.sameerasw.essentials.services.automation.modules.NotificationModule
 import com.sameerasw.essentials.services.automation.modules.LocationModule
@@ -119,6 +120,7 @@ object AutomationManager {
         val notificationAutomations = mutableListOf<Automation>()
         val locationAutomations = mutableListOf<Automation>()
         val androidAutoAutomations = mutableListOf<Automation>()
+        val broadcastAutomations = mutableListOf<Automation>()
 
         enabledAutomations.forEach { automation ->
             when (automation.type) {
@@ -162,6 +164,11 @@ object AutomationManager {
                         is Trigger.AndroidAutoConnected, is Trigger.AndroidAutoDisconnected -> {
                             requiredModuleIds.add(AndroidAutoModule.ID)
                             androidAutoAutomations.add(automation)
+                        }
+
+                        is Trigger.BroadcastIntent -> {
+                            requiredModuleIds.add(BroadcastModule.ID)
+                            broadcastAutomations.add(automation)
                         }
 
                         else -> {}
@@ -321,6 +328,16 @@ object AutomationManager {
             module.updateAutomations(androidAutoAutomations)
         } else {
             activeModules.remove(AndroidAutoModule.ID)?.stop(context)
+        }
+
+        if (requiredModuleIds.contains(BroadcastModule.ID)) {
+            val module =
+                activeModules.getOrPut(BroadcastModule.ID) {
+                    BroadcastModule().also { it.start(context) }
+                }
+            module.updateAutomations(broadcastAutomations)
+        } else {
+            activeModules.remove(BroadcastModule.ID)?.stop(context)
         }
     }
 
