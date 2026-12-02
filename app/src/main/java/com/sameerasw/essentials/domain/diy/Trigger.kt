@@ -243,6 +243,15 @@ sealed interface Trigger {
         }
     }
 
+    @Keep
+    data class AppShortcut(
+        @SerializedName("label") val label: String = "",
+    ) : Trigger {
+        override val title: Int get() = R.string.diy_trigger_app_shortcut
+        override val icon: Int get() = R.drawable.rounded_rocket_launch_24
+        override val isConfigurable: Boolean get() = true
+    }
+
     companion object {
         const val DEFAULT_LOCATION_RADIUS_METERS = 200
         const val MIN_LOCATION_RADIUS_METERS = 100

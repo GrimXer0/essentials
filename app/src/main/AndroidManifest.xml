@@ -603,6 +603,19 @@
         </activity>
 
         <activity
+            android:name=".ui.activities.AutomationShortcutPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@drawable/rounded_rocket_launch_24"
+            android:label="@string/diy_trigger_app_shortcut"
+            android:theme="@style/Theme.Essentials">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".ShutUpShortcutActivity"
             android:excludeFromRecents="true"
             android:exported="true"

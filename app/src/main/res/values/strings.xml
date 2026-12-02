@@ -1492,6 +1492,13 @@
     <string name="mode_broadcast_turn_off_header">Turn Off Intent (optional)</string>
     <string name="mode_broadcast_off_action">Turn Off Action (optional)</string>
     <string name="mode_broadcast_off_action_placeholder">Leave blank to reuse Turn On action</string>
+    <string name="diy_trigger_app_shortcut">App Shortcut</string>
+    <string name="diy_app_shortcut_trigger_hint">Runs this automation whenever its home screen shortcut is tapped.</string>
+    <string name="diy_app_shortcut_label">Shortcut Label</string>
+    <string name="diy_app_shortcut_label_placeholder">e.g. Bedtime Routine</string>
+    <string name="diy_app_shortcut_pin_action">Pin to Home Screen</string>
+    <string name="diy_app_shortcut_pin_on_save">Pin to home screen when saved</string>
+    <string name="diy_app_shortcut_picker_empty">No App Shortcut automations found. Create a DIY automation with the App Shortcut trigger first.</string>
     <string name="diy_trigger_android_auto_connected">Android Auto Connected</string>
     <string name="diy_trigger_android_auto_disconnected">Android Auto Disconnected</string>
     <string name="diy_trigger_accessibility_button">Accessibility Shortcut</string>

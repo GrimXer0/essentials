@@ -282,6 +282,7 @@ object DIYShareManager {
                 is Trigger.ArriveAtLocation -> t.latitude == 0.0 && t.longitude == 0.0
                 is Trigger.LeaveLocation -> t.latitude == 0.0 && t.longitude == 0.0
                 is Trigger.BroadcastIntent -> t.action.isBlank()
+                is Trigger.AppShortcut -> t.label.isBlank()
                 else -> false
             }
         val stateMissing = (a.state as? State.CalendarEvent)?.calendarIds?.isEmpty() == true

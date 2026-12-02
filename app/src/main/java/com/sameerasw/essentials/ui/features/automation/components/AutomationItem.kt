@@ -183,6 +183,27 @@ fun AutomationItem(
                         )
                     },
                 )
+                val appShortcutTrigger = automation.trigger as? Trigger.AppShortcut
+                if (automation.type == Automation.Type.TRIGGER && appShortcutTrigger != null) {
+                    val context = LocalContext.current
+                    SegmentedDropdownMenuItem(
+                        text = { TranslatableText(R.string.diy_app_shortcut_pin_action) },
+                        onClick = {
+                            showMenu = false
+                            com.sameerasw.essentials.utils.ShortcutUtil.pinAutomationShortcut(
+                                context,
+                                automation.id,
+                                appShortcutTrigger.label,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.rounded_rocket_launch_24),
+                                contentDescription = null,
+                            )
+                        },
+                    )
+                }
                 SegmentedDropdownMenuItem(
                     text = { TranslatableText(R.string.action_select) },
                     onClick = {
@@ -486,6 +507,7 @@ private fun automationSummary(automation: Automation): String? {
                         extraPart,
                     ).joinToString(" · ").ifBlank { null }
                 }
+                is Trigger.AppShortcut -> trigger.label.ifBlank { null }
                 else -> null
             }
 
@@ -567,18 +589,41 @@ fun ActionItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (action is Action.OpenApp && action.packageName.isNotBlank()) {
-                    val appName =
-                        remember(action.packageName) {
-                            try {
-                                val pm = context.packageManager
-                                pm.getApplicationInfo(action.packageName, 0).loadLabel(pm).toString()
-                            } catch (e: Exception) {
-                                action.packageName
+                val actionSubtitle =
+                    when {
+                        action is Action.OpenApp && action.packageName.isNotBlank() ->
+                            remember(action.packageName) {
+                                try {
+                                    val pm = context.packageManager
+                                    pm.getApplicationInfo(action.packageName, 0).loadLabel(pm).toString()
+                                } catch (e: Exception) {
+                                    action.packageName
+                                }
                             }
-                        }
+
+                        action is Action.PlayMediaFromApp && (action.appName.isNotBlank() || action.packageName.isNotBlank()) ->
+                            remember(action.packageName, action.appName) {
+                                action.appName.ifBlank {
+                                    try {
+                                        val pm = context.packageManager
+                                        pm.getApplicationInfo(action.packageName, 0).loadLabel(pm).toString()
+                                    } catch (e: Exception) {
+                                        action.packageName
+                                    }
+                                }
+                            }
+
+                        action is Action.RunShellCommand ->
+                            action.label.ifBlank { action.command.lineSequence().firstOrNull()?.trim().orEmpty() }.ifBlank { null }
+
+                        action is Action.SendIntent ->
+                            action.label.ifBlank { action.action.ifBlank { action.className } }.ifBlank { null }
+
+                        else -> null
+                    }
+                if (actionSubtitle != null) {
                     Text(
-                        text = appName,
+                        text = actionSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

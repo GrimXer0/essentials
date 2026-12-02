@@ -24,8 +24,13 @@ class ActionShortcutActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         DIYRepository.init(applicationContext)
+        val automationId = intent.getStringExtra(EXTRA_AUTOMATION_ID)
         val automation =
-            DIYRepository.automations.value.find { it.type == Automation.Type.ACTION_SHORTCUT }
+            if (!automationId.isNullOrBlank()) {
+                DIYRepository.getAutomation(automationId)?.takeIf { it.isEnabled }
+            } else {
+                DIYRepository.automations.value.find { it.type == Automation.Type.ACTION_SHORTCUT }
+            }
 
         if (automation != null && automation.actionList.isNotEmpty()) {
             lifecycleScope.launch {
@@ -38,5 +43,9 @@ class ActionShortcutActivity : ComponentActivity() {
                 .show()
             finish()
         }
+    }
+
+    companion object {
+        const val EXTRA_AUTOMATION_ID = "automation_id"
     }
 }

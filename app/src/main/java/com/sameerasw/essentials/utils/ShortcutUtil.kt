@@ -100,6 +100,32 @@ object ShortcutUtil {
         return shortcutManager.requestPinShortcut(shortcut, null)
     }
 
+    fun pinAutomationShortcut(
+        context: Context,
+        automationId: String,
+        label: String,
+    ): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+        if (shortcutManager == null || !shortcutManager.isRequestPinShortcutSupported) return false
+
+        val shortcutLabel = label.trim().ifEmpty { context.getString(com.sameerasw.essentials.R.string.diy_trigger_app_shortcut) }
+        val intent =
+            Intent(context, com.sameerasw.essentials.ui.activities.ActionShortcutActivity::class.java).apply {
+                this.action = Intent.ACTION_VIEW
+                putExtra(com.sameerasw.essentials.ui.activities.ActionShortcutActivity.EXTRA_AUTOMATION_ID, automationId)
+            }
+        val shortcut =
+            ShortcutInfo
+                .Builder(context, "diy_shortcut_$automationId")
+                .setShortLabel(shortcutLabel)
+                .setLongLabel(shortcutLabel)
+                .setIcon(Icon.createWithResource(context, com.sameerasw.essentials.R.drawable.rounded_rocket_launch_24))
+                .setIntent(intent)
+                .build()
+        return shortcutManager.requestPinShortcut(shortcut, null)
+    }
+
     // Launchers show only the middle 72 of an adaptive icon's 108 units, so the image goes there
     private fun padToAdaptive(icon: Bitmap): Bitmap {
         val size = icon.width * ADAPTIVE_FULL_SIZE / ADAPTIVE_VISIBLE_SIZE

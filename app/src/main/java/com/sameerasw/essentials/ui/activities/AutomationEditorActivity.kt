@@ -105,6 +105,7 @@ import com.sameerasw.essentials.ui.components.EssentialsFloatingToolbar
 import com.sameerasw.essentials.ui.core.cards.AppToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
+import com.sameerasw.essentials.ui.core.sheets.AppShortcutTriggerSheet
 import com.sameerasw.essentials.ui.core.sheets.BluetoothDeviceSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.BroadcastTriggerSheet
 import com.sameerasw.essentials.ui.core.sheets.NotificationTriggerSheet
@@ -384,6 +385,7 @@ fun AutomationEditorScreen(
         var showWifiSettings by remember { mutableStateOf(false) }
         var showNotificationTriggerSettings by remember { mutableStateOf(false) }
         var showBroadcastTriggerSettings by remember { mutableStateOf(false) }
+        var showAppShortcutTriggerSettings by remember { mutableStateOf(false) }
         var showSystemMetricSettings by remember { mutableStateOf(false) }
         var editingLocationTrigger by remember { mutableStateOf<Trigger?>(null) }
 
@@ -395,6 +397,7 @@ fun AutomationEditorScreen(
                 is Trigger.WifiDisconnected -> trigger.ssid.isNotBlank()
                 is Trigger.NotificationReceived -> trigger.packageName.isNotBlank() || trigger.textContains.isNotBlank()
                 is Trigger.BroadcastIntent -> trigger.action.isNotBlank()
+                is Trigger.AppShortcut -> trigger.label.isNotBlank()
                 is Trigger.ArriveAtLocation -> trigger.latitude != 0.0 || trigger.longitude != 0.0
                 is Trigger.LeaveLocation -> trigger.latitude != 0.0 || trigger.longitude != 0.0
                 else -> true
@@ -1024,6 +1027,8 @@ fun AutomationEditorScreen(
                                                                 Trigger.DeviceUnlock,
                                                                 (selectedTrigger as? Trigger.BroadcastIntent)
                                                                     ?: Trigger.BroadcastIntent(),
+                                                                (selectedTrigger as? Trigger.AppShortcut)
+                                                                    ?: Trigger.AppShortcut(),
                                                             ),
                                                         R.string.diy_category_battery_power to
                                                             listOf(
@@ -1137,10 +1142,18 @@ fun AutomationEditorScreen(
                                                             isSelected = isSelected,
                                                             isConfigurable = trigger.isConfigurable,
                                                             onClick = {
-                                                                if (trigger is Trigger.ArriveAtLocation || trigger is Trigger.LeaveLocation) {
-                                                                    editingLocationTrigger = trigger
-                                                                } else {
-                                                                    selectedTrigger = trigger
+                                                                when {
+                                                                    trigger is Trigger.ArriveAtLocation || trigger is Trigger.LeaveLocation ->
+                                                                        editingLocationTrigger = trigger
+                                                                    trigger is Trigger.BroadcastIntent && trigger.action.isBlank() -> {
+                                                                        selectedTrigger = trigger
+                                                                        showBroadcastTriggerSettings = true
+                                                                    }
+                                                                    trigger is Trigger.AppShortcut && trigger.label.isBlank() -> {
+                                                                        selectedTrigger = trigger
+                                                                        showAppShortcutTriggerSettings = true
+                                                                    }
+                                                                    else -> selectedTrigger = trigger
                                                                 }
                                                             },
                                                             onSettingsClick = {
@@ -1154,6 +1167,7 @@ fun AutomationEditorScreen(
                                                                             true
                                                                     is Trigger.NotificationReceived -> showNotificationTriggerSettings = true
                                                                     is Trigger.BroadcastIntent -> showBroadcastTriggerSettings = true
+                                                                    is Trigger.AppShortcut -> showAppShortcutTriggerSettings = true
                                                                     is Trigger.ArriveAtLocation, is Trigger.LeaveLocation -> editingLocationTrigger = trigger
                                                                     is Trigger.SystemMetric -> {
                                                                         selectedTrigger = trigger
@@ -1463,6 +1477,18 @@ fun AutomationEditorScreen(
                             onSave = {
                                 selectedTrigger = it
                                 showBroadcastTriggerSettings = false
+                            },
+                        )
+                    }
+
+                    if (showAppShortcutTriggerSettings) {
+                        AppShortcutTriggerSheet(
+                            initialTrigger = selectedTrigger as? Trigger.AppShortcut,
+                            automationId = existingAutomation?.id,
+                            onDismiss = { showAppShortcutTriggerSettings = false },
+                            onSave = {
+                                selectedTrigger = it
+                                showAppShortcutTriggerSettings = false
                             },
                         )
                     }
