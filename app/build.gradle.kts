@@ -112,11 +112,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sameerasw.essentials"
+        applicationId = "com.sameerasw.essentials.sp"
         minSdk = 26
         targetSdk = 37
-        versionCode = 76
-        versionName = "22.0"
+        versionCode = 77
+        versionName = "22.0-beta.4-2"
 
         val whatsNewCounter = 9
         buildConfigField("int", "WHATS_NEW_COUNTER", whatsNewCounter.toString())

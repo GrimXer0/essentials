@@ -8,8 +8,7 @@
         android:shortcutShortLabel="@string/freeze_shortcut_short_label">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="com.sameerasw.essentials.ui.activities.AppFreezingActivity"
-            android:targetPackage="com.sameerasw.essentials" />
+            android:targetClass="com.sameerasw.essentials.ui.activities.AppFreezingActivity" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 </shortcuts>

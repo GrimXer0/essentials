@@ -35,9 +35,9 @@ class UpdateRepository {
             try {
                 val urlString =
                     if (isPreReleaseCheckEnabled) {
-                        "https://api.github.com/repos/GrimXer0/essentials/releases"
+                        "https://api.github.com/repos/GrimXer0/essentialsSP/releases"
                     } else {
-                        "https://api.github.com/repos/GrimXer0/essentials/releases/latest"
+                        "https://api.github.com/repos/GrimXer0/essentialsSP/releases/latest"
                     }
 
                 val url = URL(urlString)

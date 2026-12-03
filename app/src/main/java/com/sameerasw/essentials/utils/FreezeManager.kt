@@ -318,7 +318,7 @@ object FreezeManager {
         packageName: String,
     ): Boolean {
         if (ShizukuUtils.isShizukuAvailable() && ShizukuUtils.hasPermission()) {
-            if (setAppSuspendedWithShizuku(packageName, true)) return true
+            if (setAppSuspendedWithShizuku(context, packageName, true)) return true
         }
 
         if (!ShellUtils.hasPermission(context)) return false
@@ -340,7 +340,7 @@ object FreezeManager {
         packageName: String,
     ): Boolean {
         if (ShizukuUtils.isShizukuAvailable() && ShizukuUtils.hasPermission()) {
-            if (setAppSuspendedWithShizuku(packageName, false)) return true
+            if (setAppSuspendedWithShizuku(context, packageName, false)) return true
         }
 
         if (!ShellUtils.hasPermission(context)) return false
@@ -358,6 +358,7 @@ object FreezeManager {
     }
 
     private fun setAppSuspendedWithShizuku(
+        context: Context,
         packageName: String,
         suspended: Boolean,
     ): Boolean {
@@ -369,7 +370,7 @@ object FreezeManager {
 
             val pm =
                 getService("package", "android.content.pm.IPackageManager\$Stub") ?: return false
-            val callerPackage = getSuspenderPackage()
+            val callerPackage = getSuspenderPackage(context)
             val userId = getUserId()
 
             val dialogInfo =
@@ -548,7 +549,8 @@ object FreezeManager {
         }
     }
 
-    private fun getSuspenderPackage(): String = if (Shizuku.getUid() == 0) "com.sameerasw.essentials" else "com.android.shell"
+    private fun getSuspenderPackage(context: Context): String =
+        if (Shizuku.getUid() == 0) context.packageName else "com.android.shell"
 
     private fun getUserId(): Int =
         try {
