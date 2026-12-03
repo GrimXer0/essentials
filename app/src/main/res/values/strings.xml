@@ -4300,4 +4300,12 @@
     <string name="app_ops_search_apps">Search apps</string>
     <string name="app_ops_search_ops">Search operations</string>
     <string name="app_volume_percent">%1$d%%</string>
+    <string name="feat_pie_control_title">Pie Control</string>
+    <string name="feat_pie_control_desc">Swipe from either screen edge for quick radial navigation and actions</string>
+    <string name="about_desc_pie_control">Proof-of-concept radial pie menu triggered from the left or right screen edge with Back, Home, Recents, Notifications, Flashlight, and Lock Screen actions.</string>
+    <string name="feat_pie_theme_title">Theme</string>
+    <string name="feat_pie_motion_title">Animation</string>
+    <string name="feat_pie_handle_title">Handle</string>
+    <string name="feat_pie_sliders_title">Sliders</string>
+    <string name="feat_pie_behavior_title">Behavior</string>
 </resources>

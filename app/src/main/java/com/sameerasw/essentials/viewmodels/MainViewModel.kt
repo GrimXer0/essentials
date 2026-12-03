@@ -447,6 +447,7 @@ class MainViewModel : ViewModel() {
 
     val isBluetoothDevicesEnabled = mutableStateOf(false)
     val isCallVibrationsEnabled = mutableStateOf(false)
+    val isPieControlEnabled = mutableStateOf(false)
     val isCalendarSyncEnabled = mutableStateOf(false)
     val isNotificationSyncEnabled = mutableStateOf(false)
     val isCallSyncEnabled = mutableStateOf(false)
@@ -1415,6 +1416,10 @@ class MainViewModel : ViewModel() {
 
                     SettingsRepository.KEY_CALL_VIBRATIONS_ENABLED -> {
                         isCallVibrationsEnabled.value = settingsRepository.getBoolean(key)
+                    }
+
+                    SettingsRepository.KEY_PIE_CONTROL_ENABLED -> {
+                        isPieControlEnabled.value = settingsRepository.getBoolean(key)
                     }
 
                     SettingsRepository.KEY_LIKE_SONG_TOAST_ENABLED -> {
@@ -2926,6 +2931,8 @@ class MainViewModel : ViewModel() {
             settingsRepository.isBatteryWidgetBackgroundEnabled()
         isCallVibrationsEnabled.value =
             settingsRepository.getBoolean(SettingsRepository.KEY_CALL_VIBRATIONS_ENABLED)
+        isPieControlEnabled.value =
+            settingsRepository.getBoolean(SettingsRepository.KEY_PIE_CONTROL_ENABLED)
 
         isScreenLockedSecurityEnabled.value =
             settingsRepository.getBoolean(SettingsRepository.KEY_SCREEN_LOCKED_SECURITY_ENABLED)
@@ -5459,6 +5466,11 @@ class MainViewModel : ViewModel() {
     fun setCallVibrationsEnabled(enabled: Boolean) {
         isCallVibrationsEnabled.value = enabled
         settingsRepository.putBoolean(SettingsRepository.KEY_CALL_VIBRATIONS_ENABLED, enabled)
+    }
+
+    fun setPieControlEnabled(enabled: Boolean) {
+        isPieControlEnabled.value = enabled
+        settingsRepository.putBoolean(SettingsRepository.KEY_PIE_CONTROL_ENABLED, enabled)
     }
 
     /**
