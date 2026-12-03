@@ -510,6 +510,7 @@ class MainViewModel : ViewModel() {
     val networkDownloadRateLimit = mutableIntStateOf(-1)
     val isMobileDataAlwaysOnEnabled = mutableStateOf(false)
     val isWirelessDisplayCertificationEnabled = mutableStateOf(false)
+    val isStayOnWeakWifiEnabled = mutableStateOf(false)
     val isTransparentNavigationBarEnabled = mutableStateOf(false)
     val isSplitScreenGestureEnabled = mutableStateOf(false)
     val isPreferGpuComposingEnabled = mutableStateOf(false)
@@ -2066,6 +2067,8 @@ class MainViewModel : ViewModel() {
                 SettingsRepository.KEY_WIRELESS_DISPLAY_CERTIFICATION,
                 false,
             )
+        isStayOnWeakWifiEnabled.value =
+            settingsRepository.getBoolean(SettingsRepository.KEY_STAY_ON_WEAK_WIFI, false)
         isTransparentNavigationBarEnabled.value =
             settingsRepository.getBoolean(SettingsRepository.KEY_TRANSPARENT_NAVIGATION_BAR, false)
         isSplitScreenGestureEnabled.value =
@@ -4293,6 +4296,11 @@ class MainViewModel : ViewModel() {
             enabled,
         )
         applyWirelessDisplayCertification(context, enabled)
+    }
+
+    fun setStayOnWeakWifiEnabled(enabled: Boolean) {
+        isStayOnWeakWifiEnabled.value = enabled
+        settingsRepository.putBoolean(SettingsRepository.KEY_STAY_ON_WEAK_WIFI, enabled)
     }
 
     /**
