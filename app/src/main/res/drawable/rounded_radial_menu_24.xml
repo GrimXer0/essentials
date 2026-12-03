@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Half-circle radial menu fanned from the right edge; three separated rounded slices -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M16.81,9.85 L16.56,3.27 A0.85,0.85 0 0 0 15.69,2.52 A9.6,9.6 0 0 0 10.07,5.57 A0.85,0.85 0 0 0 10.23,6.71 L15.61,10.50 A0.7,0.7 0 0 0 16.81,9.85 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M15.11,11.37 L9.13,8.61 A0.85,0.85 0 0 0 8.07,9.05 A9.6,9.6 0 0 0 8.23,15.43 A0.85,0.85 0 0 0 9.32,15.81 L15.14,12.74 A0.7,0.7 0 0 0 15.11,11.37 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M15.69,13.58 L10.51,17.65 A0.85,0.85 0 0 0 10.42,18.80 A9.6,9.6 0 0 0 16.18,21.55 A0.85,0.85 0 0 0 17.02,20.75 L16.92,14.17 A0.7,0.7 0 0 0 15.69,13.58 Z" />
+</vector>

@@ -448,6 +448,7 @@ class MainViewModel : ViewModel() {
     val isBluetoothDevicesEnabled = mutableStateOf(false)
     val isCallVibrationsEnabled = mutableStateOf(false)
     val isPieControlEnabled = mutableStateOf(false)
+    val isInstallerEnabled = mutableStateOf(false)
     val isCalendarSyncEnabled = mutableStateOf(false)
     val isNotificationSyncEnabled = mutableStateOf(false)
     val isCallSyncEnabled = mutableStateOf(false)
@@ -1421,6 +1422,10 @@ class MainViewModel : ViewModel() {
 
                     SettingsRepository.KEY_PIE_CONTROL_ENABLED -> {
                         isPieControlEnabled.value = settingsRepository.getBoolean(key)
+                    }
+
+                    SettingsRepository.KEY_INSTALLER_ENABLED -> {
+                        isInstallerEnabled.value = settingsRepository.getBoolean(key, true)
                     }
 
                     SettingsRepository.KEY_LIKE_SONG_TOAST_ENABLED -> {
@@ -2936,7 +2941,15 @@ class MainViewModel : ViewModel() {
             settingsRepository.getBoolean(SettingsRepository.KEY_CALL_VIBRATIONS_ENABLED)
         isPieControlEnabled.value =
             settingsRepository.getBoolean(SettingsRepository.KEY_PIE_CONTROL_ENABLED)
-
+        isInstallerEnabled.value =
+            context.packageManager
+                .getComponentEnabledSetting(
+                    android.content.ComponentName(
+                        context.packageName,
+                        com.sameerasw.essentials.installer.InstallerComponents.INTENT_ALIAS_CLASS,
+                    ),
+                ) != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED &&
+            settingsRepository.getBoolean(SettingsRepository.KEY_INSTALLER_ENABLED, true)
         isScreenLockedSecurityEnabled.value =
             settingsRepository.getBoolean(SettingsRepository.KEY_SCREEN_LOCKED_SECURITY_ENABLED)
         isDisableNotificationInteractions.value =
@@ -5479,6 +5492,40 @@ class MainViewModel : ViewModel() {
     fun setPieControlEnabled(enabled: Boolean) {
         isPieControlEnabled.value = enabled
         settingsRepository.putBoolean(SettingsRepository.KEY_PIE_CONTROL_ENABLED, enabled)
+    }
+
+    /**
+     * Enables/disables the built-in package installer by toggling its intent-filter activity
+     * alias, so Essentials only shows up in the system install chooser when the feature is on.
+     *
+     * @param context [Context] Any context.
+     * @param enabled [Boolean] Target enabled state.
+     */
+    fun setInstallerEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        isInstallerEnabled.value = enabled
+        settingsRepository.putBoolean(SettingsRepository.KEY_INSTALLER_ENABLED, enabled)
+        runCatching {
+            context.packageManager.setComponentEnabledSetting(
+                android.content.ComponentName(
+                    context.packageName,
+                    com.sameerasw.essentials.installer.InstallerComponents.INTENT_ALIAS_CLASS,
+                ),
+                if (enabled) {
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                },
+                android.content.pm.PackageManager.DONT_KILL_APP,
+            )
+        }
+        // Automatic access via Shizuku/Shevery/root: grant install-apps app-op, take the default
+        // installer role where supported, drop competing pins — reverted when switching off.
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { com.sameerasw.essentials.installer.InstallerAccess.apply(context, enabled) }
+        }
     }
 
     /**

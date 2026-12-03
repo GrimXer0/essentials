@@ -220,4 +220,7 @@ fun initPermissionRegistry() {
 
     // Floating Bubbles preview
     PermissionRegistry.register("NOTIFICATION_BUBBLES", R.string.preview_web_title)
+
+    // Package Installer feature
+    PermissionRegistry.register("REQUEST_INSTALL_PACKAGES", R.string.feat_installer_title)
 }

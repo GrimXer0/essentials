@@ -77,6 +77,7 @@ import com.sameerasw.essentials.ui.components.EssentialsFloatingToolbar
 import com.sameerasw.essentials.ui.components.animations.LottieFeatureAnimation
 import com.sameerasw.essentials.ui.components.linkActions.LinkPickerScreen
 import com.sameerasw.essentials.ui.core.cards.FeatureCard
+import com.sameerasw.essentials.ui.core.cards.FeatureEnableToggleMenuItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.core.sheets.ShakeForHelp
@@ -985,6 +986,16 @@ private fun FeatureSettingsContent(
                                                 context,
                                             ),
                                         showToggle = child.showToggle,
+                                        menuToggleItem =
+                                            if (child.id == "Package Installer" || child.id == "Pie Control") {
+                                                {
+                                                    FeatureEnableToggleMenuItem(
+                                                        checked = child.isEnabled(viewModel),
+                                                    ) { enabled -> permissionAwareToggle(enabled) }
+                                                }
+                                            } else {
+                                                null
+                                            },
                                         onDisabledToggleClick = {
                                             if (child.id.startsWith("Hilight") && !DeviceUtils.isHilightDevice()) {
                                                 Toast.makeText(context, R.string.hilight_not_supported_toast, Toast.LENGTH_SHORT).show()
@@ -1037,6 +1048,14 @@ private fun FeatureSettingsContent(
                             "Pie Control" -> {
                                 com.sameerasw.essentials.ui.features.interaction.PieControlSettingsUI(
                                     modifier = Modifier.padding(top = 16.dp),
+                                )
+                            }
+
+                            "Package Installer" -> {
+                                com.sameerasw.essentials.ui.features.system.InstallerSettingsUI(
+                                    viewModel = viewModel,
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    highlightSetting = highlightSetting,
                                 )
                             }
 

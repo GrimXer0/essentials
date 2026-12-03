@@ -14,6 +14,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.ui.features.system.InstallerHelpBottomSheet
 import com.sameerasw.essentials.ui.features.watch.sheets.WatchInstallHelpBottomSheet
 
 class FeatureCustomHelp(
@@ -29,6 +30,12 @@ class FeatureCustomHelp(
                         label = R.string.watch_help_title,
                         iconRes = R.drawable.rounded_watch_24,
                         sheet = { WatchInstallHelpBottomSheet(onDismissRequest = it) },
+                    ),
+                "Package Installer" to
+                    FeatureCustomHelp(
+                        label = R.string.installer_help_title,
+                        iconRes = R.drawable.rounded_archive_24,
+                        sheet = { InstallerHelpBottomSheet(onDismissRequest = it) },
                     ),
             )
 

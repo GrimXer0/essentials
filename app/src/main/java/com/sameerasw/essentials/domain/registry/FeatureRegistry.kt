@@ -71,7 +71,7 @@ object FeatureRegistry {
             object : Feature(
                 id = "Pie Control",
                 title = R.string.feat_pie_control_title,
-                iconRes = R.drawable.rounded_touch_app_24,
+                iconRes = R.drawable.rounded_radial_menu_24,
                 category = R.string.cat_interaction,
                 description = R.string.feat_pie_control_desc,
                 aboutDescription = R.string.about_desc_pie_control,
@@ -96,6 +96,25 @@ object FeatureRegistry {
                     }
                     viewModel.setPieControlEnabled(enabled)
                 }
+            },
+            object : Feature(
+                id = "Package Installer",
+                title = R.string.feat_installer_title,
+                iconRes = R.drawable.rounded_archive_24,
+                category = R.string.cat_system,
+                description = R.string.feat_installer_desc,
+                aboutDescription = R.string.about_desc_installer,
+                permissionKeys = listOf("REQUEST_INSTALL_PACKAGES"),
+                hasMoreSettings = true,
+                showToggle = false,
+            ) {
+                override fun isEnabled(viewModel: MainViewModel) = viewModel.isInstallerEnabled.value
+
+                override fun onToggle(
+                    viewModel: MainViewModel,
+                    context: Context,
+                    enabled: Boolean,
+                ) = viewModel.setInstallerEnabled(context, enabled)
             },
             // Sound Group Children
             object : Feature(

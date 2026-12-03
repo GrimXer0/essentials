@@ -23,6 +23,11 @@ enum class DIYTabs(
         R.drawable.ic_stat_name,
     ),
     FREEZE(R.string.tab_freeze, R.string.tab_freeze_subtitle, R.drawable.rounded_mode_cool_24),
+    INSTALLER(
+        R.string.feat_installer_title,
+        R.string.feat_installer_desc,
+        R.drawable.rounded_archive_24,
+    ),
     YOUR_ANDROID(R.string.tab_your_android, "", R.drawable.rounded_mobile_24),
     DIY(R.string.tab_diy, R.string.tab_diy_subtitle, R.drawable.rounded_experiment_24),
     MODES(R.string.tab_modes, "", R.drawable.rounded_photo_filter_24),

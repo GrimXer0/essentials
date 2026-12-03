@@ -35,6 +35,7 @@ import com.sameerasw.essentials.services.tiles.LockdownTileService
 import com.sameerasw.essentials.services.tiles.MapsPowerSavingTileService
 import com.sameerasw.essentials.services.tiles.MonoAudioTileService
 import com.sameerasw.essentials.services.tiles.NfcTileService
+import com.sameerasw.essentials.services.tiles.PieControlTileService
 import com.sameerasw.essentials.services.tiles.NotificationLightingTileService
 import com.sameerasw.essentials.services.tiles.PrivateDnsTileService
 import com.sameerasw.essentials.services.tiles.HeadsUpNotificationsTileService
@@ -403,6 +404,14 @@ object QSTileRegistry {
                 listOf("ACCESSIBILITY", "NOTIFICATION_LISTENER"),
                 R.string.about_desc_island_tile,
                 R.string.cat_visuals,
+            ),
+            QSTileInfo(
+                R.string.feat_pie_control_title,
+                R.drawable.rounded_radial_menu_24,
+                PieControlTileService::class.java,
+                listOf("ACCESSIBILITY"),
+                R.string.about_desc_pie_control_tile,
+                R.string.cat_utils,
             ),
             QSTileInfo(
                 R.string.tile_url_shortener,
