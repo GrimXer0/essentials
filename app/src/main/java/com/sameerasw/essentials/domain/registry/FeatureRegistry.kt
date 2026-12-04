@@ -68,35 +68,6 @@ object FeatureRegistry {
 
     val ALL_FEATURES =
         listOf(
-            object : Feature(
-                id = "Pie Control",
-                title = R.string.feat_pie_control_title,
-                iconRes = R.drawable.rounded_touch_app_24,
-                category = R.string.cat_interaction,
-                description = R.string.feat_pie_control_desc,
-                aboutDescription = R.string.about_desc_pie_control,
-                permissionKeys = emptyList(),
-                hasMoreSettings = true,
-                parentFeatureId = "Input",
-            ) {
-                override fun isEnabled(viewModel: MainViewModel) = viewModel.isPieControlEnabled.value
-
-                override fun isToggleEnabled(
-                    viewModel: MainViewModel,
-                    context: Context,
-                ) = true
-
-                override fun onToggle(
-                    viewModel: MainViewModel,
-                    context: Context,
-                    enabled: Boolean,
-                ) {
-                    if (enabled && !com.sameerasw.essentials.utils.PermissionUtils.isPieAccessibilityServiceEnabled(context)) {
-                        com.sameerasw.essentials.utils.PermissionUtils.openAccessibilitySettings(context)
-                    }
-                    viewModel.setPieControlEnabled(enabled)
-                }
-            },
             // Sound Group Children
             object : Feature(
                 id = "Sound mode tile",

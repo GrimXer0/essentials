@@ -50,17 +50,6 @@ object PermissionUtils {
         return enabledServices?.contains(serviceName) == true
     }
 
-    fun isPieAccessibilityServiceEnabled(context: Context): Boolean {
-        val enabledServices =
-            Settings.Secure.getString(
-                context.contentResolver,
-                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            )
-        val serviceName =
-            "${context.packageName}/${com.sameerasw.essentials.services.PieControlAccessibilityService::class.java.name}"
-        return enabledServices?.contains(serviceName) == true
-    }
-
     /**
      * Executes the is accessibility shortcut service enabled operation.
      *

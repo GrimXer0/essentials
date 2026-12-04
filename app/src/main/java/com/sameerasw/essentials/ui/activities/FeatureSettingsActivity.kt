@@ -102,11 +102,6 @@ import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_
 import com.sameerasw.essentials.ui.features.display.IslandInteractionsSettingsUI
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
-import com.sameerasw.essentials.ui.features.interaction.PIE_BEHAVIOR_FEATURE_ID
-import com.sameerasw.essentials.ui.features.interaction.PIE_HANDLE_FEATURE_ID
-import com.sameerasw.essentials.ui.features.interaction.PIE_MOTION_FEATURE_ID
-import com.sameerasw.essentials.ui.features.interaction.PIE_SLIDERS_FEATURE_ID
-import com.sameerasw.essentials.ui.features.interaction.PIE_THEME_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_SUB_PAGE_IDS
 import com.sameerasw.essentials.ui.features.display.ISLAND_VISUALS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.IslandBehaviorSettingsUI
@@ -1034,18 +1029,6 @@ private fun FeatureSettingsContent(
                         }
                     } else {
                         when (featureId) {
-                            "Pie Control" -> {
-                                com.sameerasw.essentials.ui.features.interaction.PieControlSettingsUI(
-                                    modifier = Modifier.padding(top = 16.dp),
-                                )
-                            }
-
-                            PIE_THEME_FEATURE_ID -> com.sameerasw.essentials.ui.features.interaction.PieThemeSettingsUI(modifier = Modifier.padding(top = 16.dp))
-                            PIE_MOTION_FEATURE_ID -> com.sameerasw.essentials.ui.features.interaction.PieMotionSettingsUI(modifier = Modifier.padding(top = 16.dp))
-                            PIE_HANDLE_FEATURE_ID -> com.sameerasw.essentials.ui.features.interaction.PieHandleSettingsUI(modifier = Modifier.padding(top = 16.dp))
-                            PIE_SLIDERS_FEATURE_ID -> com.sameerasw.essentials.ui.features.interaction.PieSlidersSettingsUI(modifier = Modifier.padding(top = 16.dp))
-                            PIE_BEHAVIOR_FEATURE_ID -> com.sameerasw.essentials.ui.features.interaction.PieBehaviorSettingsUI(modifier = Modifier.padding(top = 16.dp))
-
                             "Screen off widget" -> {
                                 ScreenOffWidgetSettingsUI(
                                     viewModel = viewModel,

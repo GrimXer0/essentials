@@ -127,7 +127,7 @@ fun IslandEntryOptionsBottomSheet(
 }
 
 @Composable
-fun IslandModeDropdownItem(
+private fun IslandModeDropdownItem(
     iconRes: Int,
     title: String,
     selected: String,
