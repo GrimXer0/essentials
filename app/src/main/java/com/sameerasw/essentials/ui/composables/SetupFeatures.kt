@@ -84,7 +84,6 @@ import com.sameerasw.essentials.ui.activities.YourAndroidActivity
 import com.sameerasw.essentials.ui.components.FavoriteCarousel
 import com.sameerasw.essentials.ui.components.buttons.ListExpandToggleButton
 import com.sameerasw.essentials.ui.core.cards.FeatureCard
-import com.sameerasw.essentials.ui.core.cards.FeatureEnableToggleMenuItem
 import com.sameerasw.essentials.ui.components.TourAnchor
 import com.sameerasw.essentials.ui.state.AppTour
 import com.sameerasw.essentials.ui.state.TourStep
@@ -1096,7 +1095,6 @@ fun SetupFeatures(
                             listOf(
                                 "Security",
                                 "Networks",
-                                "Package Installer",
                             ),
                             listOf(
                                 "Location reached",
@@ -1173,25 +1171,6 @@ fun SetupFeatures(
                                             isLegacy = feature.isLegacy,
                                             isUnsupported = !feature.isDeviceSupported(context),
                                             isPinned = pinnedFeatureKeys.contains(feature.id),
-                                            menuToggleItem =
-                                                if (feature.id == "Package Installer" || feature.id == "Pie Control") {
-                                                    {
-                                                        FeatureEnableToggleMenuItem(
-                                                            checked = feature.isEnabled(viewModel),
-                                                        ) { enabled ->
-                                                            BiometricSecurityHelper.runWithAuth(
-                                                                activity = context as FragmentActivity,
-                                                                feature = feature,
-                                                                isToggle = true,
-                                                                action = {
-                                                                    feature.onToggle(viewModel, context, enabled)
-                                                                },
-                                                            )
-                                                        }
-                                                    }
-                                                } else {
-                                                    null
-                                                },
                                             onPinToggle = {
                                                 viewModel.togglePinFeature(feature.id)
                                             },
@@ -1212,8 +1191,7 @@ fun SetupFeatures(
                         }
                     }
 
-                    // The installer lives as a feature card in the list; never as a hidden-tab card.
-                    val hiddenTabs = DIYTabs.MOVABLE.filter { it !in toolbarTabs && it != DIYTabs.INSTALLER }
+                    val hiddenTabs = DIYTabs.MOVABLE.filter { it !in toolbarTabs }
                     if (hiddenTabs.isNotEmpty()) {
                         item {
                             RoundedCardContainer(

@@ -87,13 +87,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -705,21 +700,6 @@ class MainActivity : AppCompatActivity() {
                                 )
                             }
 
-                            DIYTabs.INSTALLER -> {
-                                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(contentPadding),
-                ) {
-                    com.sameerasw.essentials.ui.features.system.InstallerSettingsUI(
-                        viewModel = viewModel,
-                    )
-                    Spacer(modifier = Modifier.height(160.dp))
-                }
-                            }
-
                             DIYTabs.DIY -> {
                                 DIYScreen(
                                     modifier = Modifier.fillMaxSize(),
@@ -1026,7 +1006,6 @@ class MainActivity : AppCompatActivity() {
                                                                             when (tab) {
                                                                                 DIYTabs.ESSENTIALS -> ToolbarIconEffect.LOGO
                                                                                 DIYTabs.FREEZE -> ToolbarIconEffect.REVEAL
-                                                                                DIYTabs.INSTALLER -> ToolbarIconEffect.POP
                                                                                 DIYTabs.YOUR_ANDROID -> ToolbarIconEffect.SHAKE
                                                                                 DIYTabs.DIY -> ToolbarIconEffect.FILL
                                                                                 DIYTabs.MODES -> ToolbarIconEffect.SHINE
@@ -1078,20 +1057,6 @@ class MainActivity : AppCompatActivity() {
 
                                                                                     DIYTabs.MODES -> {
                                                                                         showNewModeSheet = true
-                                                                                    }
-
-                                                                                    DIYTabs.INSTALLER -> {
-                                                                                        startActivity(
-                                                                                            Intent(
-                                                                                                context,
-                                                                                                FeatureSettingsActivity::class.java,
-                                                                                            ).apply {
-                                                                                                putExtra(
-                                                                                                    "feature",
-                                                                                                    com.sameerasw.essentials.ui.features.system.INSTALLER_FEATURE_ID,
-                                                                                                )
-                                                                                            },
-                                                                                        )
                                                                                     }
                                                                                 }
                                                                             },
@@ -1161,13 +1126,6 @@ class MainActivity : AppCompatActivity() {
                                                                                             Icon(
                                                                                                 painter = painterResource(id = R.drawable.rounded_search_24),
                                                                                                 contentDescription = stringResource(R.string.label_search_content_description),
-                                                                                            )
-                                                                                        }
-
-                                                                                        DIYTabs.INSTALLER -> {
-                                                                                            Icon(
-                                                                                                painter = painterResource(id = R.drawable.rounded_badge_24),
-                                                                                                contentDescription = stringResource(R.string.installer_profile_title),
                                                                                             )
                                                                                         }
 

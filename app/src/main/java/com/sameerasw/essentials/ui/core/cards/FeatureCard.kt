@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.draw.clip
 import com.sameerasw.essentials.ui.core.controls.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -93,7 +92,6 @@ fun FeatureCard(
     onHelpClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     additionalMenuItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
-    menuToggleItem: (@Composable () -> Unit)? = null,
     customTrailingContent: (@Composable () -> Unit)? = null,
     iconPainter: androidx.compose.ui.graphics.painter.Painter? = null,
     hasBadge: Boolean = false,
@@ -425,8 +423,6 @@ fun FeatureCard(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
             ) {
-                menuToggleItem?.invoke()
-
                 val isTranslationModeActive by com.sameerasw.essentials.translation.TranslationManager.isTranslationModeEnabled
                 if (isTranslationModeActive) {
                     com.sameerasw.essentials.translation.ui.TranslationMenuItems(
@@ -499,53 +495,4 @@ fun FeatureCard(
             onDismissRequest = { translationSheetKey = null },
         )
     }
-}
-
-/**
- * Enable/disable switch row shown at the top of a [FeatureCard] long-press menu.
- * Keeps the menu open while toggling so the switch state stays visible.
- */
-@Composable
-fun FeatureEnableToggleMenuItem(
-    checked: Boolean,
-    onChecked: (Boolean) -> Unit,
-) {
-    val view = LocalView.current
-    androidx.compose.material3.DropdownMenuItem(
-        text = {
-            TranslatableText(
-                if (checked) {
-                    R.string.action_disable
-                } else {
-                    R.string.action_enable
-                },
-            )
-        },
-        onClick = {
-            HapticUtil.performVirtualKeyHaptic(view)
-            onChecked(!checked)
-        },
-        modifier =
-            Modifier
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        leadingIcon = {
-            Icon(
-                painter = painterResource(id = R.drawable.rounded_power_settings_new_24),
-                contentDescription = null,
-            )
-        },
-        trailingIcon = {
-            Switch(
-                checked = checked,
-                onCheckedChange = { onChecked(it) },
-            )
-        },
-        colors =
-            androidx.compose.material3.MenuDefaults.itemColors(
-                textColor = MaterialTheme.colorScheme.onSurface,
-                leadingIconColor = MaterialTheme.colorScheme.onSurface,
-                trailingIconColor = MaterialTheme.colorScheme.onSurface,
-            ),
-    )
 }

@@ -36,7 +36,7 @@ object PieCanvasIcons {
             BuiltInAction.BACK -> R.drawable.rounded_arrow_back_24
             BuiltInAction.FORWARD -> R.drawable.rounded_arrow_forward_24
             BuiltInAction.HOME -> R.drawable.rounded_home_24
-            BuiltInAction.RECENTS -> R.drawable.rounded_playing_cards_24
+            BuiltInAction.RECENTS -> R.drawable.rounded_apps_24
             BuiltInAction.PREVIOUS_APP -> R.drawable.rounded_history_24
             BuiltInAction.NOTIFICATIONS -> R.drawable.rounded_notifications_24
             BuiltInAction.QUICK_SETTINGS -> R.drawable.rounded_settings_24
